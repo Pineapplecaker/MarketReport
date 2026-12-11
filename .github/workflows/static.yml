@@ -15,15 +15,13 @@ jobs:
       artifact: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare site
-        run: |
-          mkdir -p dist/reports
-          cp index.html dist/
-          for file in reports/????-??-??.md; do
-            test -f "$file" || continue
-            cp "$file" dist/reports/
-          done
-          test -s dist/index.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build static HTML
+        run: python scripts/build_site.py
       - name: Artifact name
         id: artifact
         run: echo "name=github-pages-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
