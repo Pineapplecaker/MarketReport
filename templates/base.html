@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10253b">
+  <title>{% block title %}MarketReport｜每日市場研究{% endblock %}</title>
+  <meta name="description" content="每日台美股市場、全球財經新聞與財經節目觀點整合研究。">
+  <script>try{const t=localStorage.getItem('mr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="{{ base }}assets/style.css">
+  <script defer src="{{ base }}assets/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ base }}index.html" aria-label="MarketReport 首頁">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">Market<span>Report</span><small>市場研究日報</small></span>
+      </a>
+      <nav class="nav" aria-label="主要導覽">
+        <a href="{{ base }}index.html" {% if not archive and not item %}aria-current="page"{% endif %}>市場總覽</a>
+        <a href="{{ base }}archive.html" {% if archive %}aria-current="page"{% endif %}>歷史報表</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-button" id="theme-toggle" type="button" aria-label="切換深色／淺色模式" title="切換深色／淺色模式"><span id="theme-symbol" aria-hidden="true">◐</span><span class="theme-label">顯示模式</span></button>
+      </div>
+    </div>
+  </header>
+  {% block main %}{% endblock %}
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>MarketReport</strong><p>市場資訊整理與研究 · 非投資建議</p></div>
+      <div class="footer-links"><a href="{{ base }}index.html">市場總覽</a><a href="{{ base }}archive.html">歷史報表</a><a href="https://github.com/Pineapplecaker/MarketReport" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+    </div>
+  </footer>
+</body>
+</html>

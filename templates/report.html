@@ -1,1 +1,25 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{item.title}} | MarketReport</title><link rel="stylesheet" href="{{base}}assets/style.css"><style>.report .market-up{color:#c52d3a;font-weight:700}.report .market-down{color:#087b50;font-weight:700}@media(prefers-color-scheme:dark){.report .market-up{color:#ff858b}.report .market-down{color:#56d6a0}}</style></head><body><header><a href="{{base}}index.html">MarketReport</a><a href="{{base}}archive.html">歷史報表</a></header><main><p class="eyebrow">DAILY MARKET INTELLIGENCE · {{item.date}}</p><article class="report">{{body|safe}}</article><p><a href="{{item.date}}.md">原始 Markdown</a></p></main><footer>MarketReport · 資訊整理，非投資建議</footer><script>const walker=document.createTreeWalker(document.querySelector('.report'),NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){if(node.parentElement.closest('code,pre,a'))continue;const s=node.textContent;const re=/([+＋−－-]\s*\d[\d,]*(?:\.\d+)?\s*(?:%|％|點|點數|bps))/gi;let last=0;const frag=document.createDocumentFragment();for(const m of s.matchAll(re)){frag.append(document.createTextNode(s.slice(last,m.index)));const span=document.createElement('span');span.className=/^[+＋]/.test(m[0])?'market-up':'market-down';span.textContent=m[0];frag.append(span);last=m.index+m[0].length}if(last){frag.append(document.createTextNode(s.slice(last)));node.replaceWith(frag)}}</script></body></html>
+{% extends "base.html" %}
+{% block title %}{{ item.title }}｜MarketReport{% endblock %}
+{% block main %}
+<div class="reading-progress" aria-hidden="true"><span id="reading-bar"></span></div>
+<main id="main" class="page-shell report-page">
+  <div class="report-breadcrumb"><a href="{{ base }}index.html">市場總覽</a><span aria-hidden="true">/</span><a href="{{ base }}archive.html">歷史報表</a><span aria-hidden="true">/</span><span>{{ item.date }}</span></div>
+  <div class="report-header">
+    <div class="report-heading"><div class="report-meta"><time datetime="{{ item.date }}">{{ item.date }}</time><span>台灣日期</span>{% if item.limited %}<span class="source-tag">部分來源有限</span>{% endif %}</div><h1>{{ item.title }}</h1></div>
+    <div class="report-tools"><a class="button ghost" href="{{ item.date }}.md" download>下載 Markdown <span aria-hidden="true">↓</span></a><button class="button ghost" type="button" id="print-report">列印 / PDF</button></div>
+  </div>
+  {% include "market_cards.html" %}
+  <div class="reader-layout">
+    {% if item.sections %}
+    <aside class="reader-sidebar">
+      <div class="toc-shell"><h2>報表目錄</h2><nav id="report-toc" aria-label="報表章節">{% for s in item.sections %}<a href="#{{ s.id }}">{{ s.name }}</a>{% endfor %}</nav><a class="back-top" href="#main">返回頂部 ↑</a></div>
+    </aside>
+    {% endif %}
+    <article id="report-content" class="report prose">{{ item.body|safe }}</article>
+  </div>
+  <nav class="report-pagination" aria-label="相鄰報表">
+    {% if older %}<a href="{{ base }}{{ older.url }}"><span>← 前一份報表</span><strong>{{ older.date }}</strong></a>{% else %}<span></span>{% endif %}
+    {% if newer %}<a href="{{ base }}{{ newer.url }}"><span>下一份報表 →</span><strong>{{ newer.date }}</strong></a>{% else %}<a href="{{ base }}archive.html"><span>瀏覽全部報表 →</span><strong>歷史報表</strong></a>{% endif %}
+  </nav>
+</main>
+{% endblock %}
