@@ -17,3 +17,74 @@ Deploy GAS privately and test two dates; shadow AI snapshot flow; verify seven c
 
 ## Risks
 GAS quotas and trigger jitter; late source data; snapshot size; AI early termination remains possible; GitHub conflicts and Pages delays. Use explicit coverage, bounded work, resumability, and separate delivery checkpoint. No claim of exactly-once external side effects; reconcile before retry.
+
+
+## Call flow (proposed)
+
+```mermaid
+flowchart TD
+    T[ETL trigger] --> G[GAS ETL]
+    G -->|Batch read| S[Google Sheets]
+    G -->|Validate and persist| D[Private Drive snapshot and READY manifest]
+    D -->|Validated snapshot| A[AI analysis]
+    A -->|Markdown| V[Delivery validator]
+    V -->|Commit and read back| R[GitHub repository]
+    R --> P[GitHub Actions and Pages]
+    G --> C[(Durable checkpoints)]
+    A --> C
+    V --> C
+    P -->|Deployment status| W[Independent watchdog]
+    C --> W
+    W -->|Alert| U[Operator]
+    W -->|Eligible recovery| Q[Recovery worker]
+    Q -->|Resume failed stage| C
+```
+
+## Sequence diagram (proposed)
+
+```mermaid
+sequenceDiagram
+    participant T as ETL trigger
+    participant G as GAS
+    participant S as Sheets
+    participant D as Private Drive
+    participant C as Checkpoints
+    participant A as AI analysis
+    participant V as Delivery worker
+    participant R as GitHub
+    participant P as Pages
+    participant W as Watchdog
+    T->>G: Start daily extraction
+    G->>C: Acquire lease and record EXTRACTING
+    G->>S: Batch read
+    alt Extraction valid
+        S-->>G: Source rows
+        G->>D: Write snapshot and verify checksum
+        G->>D: Publish READY manifest
+        G->>C: DATA_READY
+        A->>D: Read and validate snapshot
+        A->>C: ANALYZING
+        A->>C: Persist validated report and REPORT_READY
+        V->>C: Load report checkpoint
+        V->>R: Commit intended report
+        alt Commit and read-back verified
+            R-->>V: Commit SHA and content
+            V->>C: COMMITTED then VERIFIED
+            R-->>P: Trigger asynchronous deployment
+            W->>P: Verify deployed revision
+            alt Deployment successful
+                W->>C: DEPLOYED
+            else Deployment failed or overdue
+                W->>C: Record failure and alert
+            end
+        else Delivery failure
+            V->>C: RETRY_WAIT or FAILED
+            Note over V,C: Reconcile commit before bounded retry
+        end
+    else Extraction failure
+        G->>C: RETRY_WAIT or FAILED
+        Note over G,C: Resume extraction from checkpoint
+    end
+    W->>C: Check overdue stages and coverage
+    Note over W,C: Authorization blockers require human approval
+```
