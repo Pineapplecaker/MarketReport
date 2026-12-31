@@ -1,0 +1,7 @@
+schema: spec-driven
+context: |
+  MarketReport engineering standard: architecture diagrams are mandatory for all OpenSpec designs.
+rules:
+  design:
+    - >-
+      Every OpenSpec design.md MUST contain both a Mermaid call flow diagram (flowchart) and a Mermaid sequence diagram (sequenceDiagram), even for small changes. Show actual proposed components, call direction, system boundaries, data flow, sync/async behavior, and relevant success, failure, retry and recovery paths. Label proposed versus existing behavior. For changes without runtime calls, diagram the authoring or operational workflow and explain why. Keep diagrams consistent with the prose and specs; validate Mermaid syntax before completion. Add state, ER or deployment diagrams when relevant. Never include secrets or private identifiers.
